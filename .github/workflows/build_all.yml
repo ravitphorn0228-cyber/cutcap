@@ -1,4 +1,3 @@
-
 name: Build CutCap (Windows, Android, macOS, iOS)
 on:
   workflow_dispatch:
@@ -21,6 +20,7 @@ jobs:
         run: |
           New-Item -ItemType Directory -Force -Path assets/icons, assets/i18n | Out-Null
           flutter create --platforms=windows .
+          flutter pub add intl:^0.20.3
           flutter pub get
       - run: flutter build windows --release
       - name: Build CutCap-Setup.exe with Inno Setup
@@ -48,6 +48,7 @@ jobs:
       - run: |
           mkdir -p assets/icons assets/i18n
           flutter create --platforms=android .
+          flutter pub add intl:^0.20.3
           flutter pub get
           flutter build apk --release
       - uses: actions/upload-artifact@v4
