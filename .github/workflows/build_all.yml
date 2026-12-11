@@ -6,7 +6,7 @@ on:
 
 jobs:
   build_windows:
-    runs-on: windows-latest
+    runs-on: windows-2022
     steps:
       - uses: actions/checkout@v4
       - name: Install unzip on Windows
@@ -14,7 +14,7 @@ jobs:
         run: choco install unzip -y
       - uses: subosito/flutter-action@v2
         with:
-          flutter-version: '3.24.0'
+          flutter-version: '3.27.4'
       - name: Prepare assets & platforms
         shell: pwsh
         run: |
@@ -29,7 +29,8 @@ jobs:
       - uses: actions/upload-artifact@v4
         with:
           name: CutCap-Windows-Installer
-          path: scripts/Output/CutCap-Setup.ex
+          path: scripts/Output/CutCap-Setup.exe
+
   build_android:
     runs-on: ubuntu-latest
     steps:
@@ -42,10 +43,18 @@ jobs:
           java-version: '17'
       - uses: subosito/flutter-action@v2
         with:
-          flutter-version: '3.24.0'
+          flutter-version: '3.27.4'
       - run: |
           mkdir -p assets/icons assets/i18n
           flutter create --platforms=android .
+          python3 -c "
+          import os
+          p = 'android/build.gradle'
+          if os.path.exists(p):
+              s = open(p).read()
+              patch = '\nsubprojects { afterEvaluate { proj -> if (proj.hasProperty(\"android\")) { proj.android { if (compileSdkVersion == null) compileSdkVersion 34 } } } }\n'
+              open(p, 'w').write(s + patch)
+          "
           flutter pub get
           flutter build apk --release
       - uses: actions/upload-artifact@v4
