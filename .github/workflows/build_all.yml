@@ -14,7 +14,7 @@ jobs:
         run: choco install unzip -y
       - uses: subosito/flutter-action@v2
         with:
-          flutter-version: '3.27.4'
+          channel: 'stable'
       - name: Prepare assets & platforms
         shell: pwsh
         run: |
@@ -43,22 +43,14 @@ jobs:
           java-version: '17'
       - uses: subosito/flutter-action@v2
         with:
-          flutter-version: '3.27.4'
+          channel: 'stable'
       - run: |
           mkdir -p assets/icons assets/i18n
           flutter create --platforms=android .
-          python3 -c "
-          import os
-          p = 'android/build.gradle'
-          if os.path.exists(p):
-              s = open(p).read()
-              patch = 'subprojects {\n    afterEvaluate { proj ->\n        if (proj.hasProperty(\"android\")) {\n            proj.android { if (compileSdkVersion == null) compileSdkVersion 34 }\n        }\n    }\n}\n'
-              s = s.replace('subprojects {\n    project.evaluationDependsOn(\":app\")', patch + 'subprojects {\n    project.evaluationDependsOn(\":app\")')
-              open(p, 'w').write(s)
-          "
           flutter pub get
           flutter build apk --release
       - uses: actions/upload-artifact@v4
         with:
           name: CutCap-Android-APK
           path: build/app/outputs/flutter-apk/app-release.apk
+          
