@@ -52,8 +52,9 @@ jobs:
           p = 'android/build.gradle'
           if os.path.exists(p):
               s = open(p).read()
-              patch = '\nsubprojects { afterEvaluate { proj -> if (proj.hasProperty(\"android\")) { proj.android { if (compileSdkVersion == null) compileSdkVersion 34 } } } }\n'
-              open(p, 'w').write(s + patch)
+              patch = 'subprojects {\n    afterEvaluate { proj ->\n        if (proj.hasProperty(\"android\")) {\n            proj.android { if (compileSdkVersion == null) compileSdkVersion 34 }\n        }\n    }\n}\n'
+              s = s.replace('subprojects {\n    project.evaluationDependsOn(\":app\")', patch + 'subprojects {\n    project.evaluationDependsOn(\":app\")')
+              open(p, 'w').write(s)
           "
           flutter pub get
           flutter build apk --release
