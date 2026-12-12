@@ -18,9 +18,9 @@ jobs:
       - name: Prepare assets & platforms
         shell: pwsh
         run: |
+          (Get-Content pubspec.yaml) -replace 'intl: \^0\.19\.0', 'intl: ^0.20.3' | Set-Content pubspec.yaml
           New-Item -ItemType Directory -Force -Path assets/icons, assets/i18n | Out-Null
           flutter create --platforms=windows .
-          flutter pub add intl:^0.20.3
           flutter pub get
       - run: flutter build windows --release
       - name: Build CutCap-Setup.exe with Inno Setup
@@ -46,9 +46,9 @@ jobs:
         with:
           channel: 'stable'
       - run: |
+          sed -i 's/intl: \^0\.19\.0/intl: ^0.20.3/' pubspec.yaml
           mkdir -p assets/icons assets/i18n
           flutter create --platforms=android .
-          flutter pub add intl:^0.20.3
           flutter pub get
           flutter build apk --release
       - uses: actions/upload-artifact@v4
