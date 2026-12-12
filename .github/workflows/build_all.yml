@@ -49,6 +49,7 @@ jobs:
           sed -i 's/intl: \^0\.19\.0/intl: ^0.20.3/' pubspec.yaml
           mkdir -p assets/icons assets/i18n
           flutter create --platforms=android .
+          sed -i 's/compileSdk = flutter.compileSdkVersion/compileSdk = 36/' android/app/build.gradle.kts || true
           flutter pub get
           flutter build apk --release
       - uses: actions/upload-artifact@v4
